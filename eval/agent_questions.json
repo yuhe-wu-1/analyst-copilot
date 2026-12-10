@@ -1,0 +1,20 @@
+[
+ {"q": "How has Microsoft's partnership with OpenAI changed?",
+  "must_cite": ["exclusive to Azure|right of first refusal"], "expect_tools": ["search_filings"]},
+ {"q": "Is AI spending hurting Microsoft's margins?",
+  "must_cite": ["MSFT capex|capital expenditure|property and equipment", "margin"], "expect_tools": ["get_metric_history"]},
+ {"q": "How expensive is Microsoft compared with its own history and with its peers?",
+  "must_cite": ["P/E", "median of past 5 years", "peer|rank"], "expect_tools": ["get_company_facts"]},
+ {"q": "What were the most important changes in Apple's latest 10-Q?",
+  "must_cite": ["AAPL 10-Q period ending 2026-06-27"], "expect_tools": ["get_filing_changes"]},
+ {"q": "How has Apple's gross margin trended over the last eight quarters?",
+  "must_cite": ["AAPL gross_margin"], "expect_tools": ["get_metric_history"]},
+ {"q": "Compare the free cash flow margins of Apple and Microsoft.",
+  "must_cite": ["AAPL.*(fcf|[Ff]ree cash flow)", "MSFT.*(fcf|[Ff]ree cash flow)"]},
+ {"q": "What has Apple said about tariffs?",
+  "must_cite": ["tariff"], "expect_tools": ["search_filings"]},
+ {"q": "What was Microsoft's most recent revenue growth, and what did management attribute it to?",
+  "as_of": "2025-01-15", "must_cite": ["2024-09-30"]},
+ {"q": "What is Starbucks' gross margin?",
+  "unanswerable": true}
+]

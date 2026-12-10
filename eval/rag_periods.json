@@ -1,0 +1,200 @@
+[
+ {
+  "ticker": "MSFT",
+  "kind": "named period",
+  "q": "What did they say about gross margin in fiscal 2024?",
+  "answer": "gross margin"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "named period",
+  "q": "What did they say about gross margin in fiscal 2025?",
+  "answer": "gross margin"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "named period",
+  "q": "How much did they spend on capex in FY24?",
+  "answer": "property and equipment|capital expenditure"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "named period",
+  "q": "What was the effective tax rate in Q1 fiscal 2025?",
+  "answer": "effective tax rate"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "named period",
+  "q": "How did Azure grow in the second quarter of fiscal 2025?",
+  "answer": "Azure"
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "named period",
+  "q": "What did they say about gross margin in 2024?",
+  "answer": "gross margin"
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "named period",
+  "q": "How did Services net sales do in fiscal 2025?",
+  "answer": "Services net sales|Services revenue"
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "named period",
+  "q": "What happened to iPhone sales in Q1 FY25?",
+  "answer": "iPhone"
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "named period",
+  "q": "How much did foreign exchange hurt them in fiscal 2024?",
+  "answer": "foreign currency|foreign exchange"
+ },
+ {
+  "ticker": "WMT",
+  "kind": "named period",
+  "q": "How fast did eCommerce grow in fiscal 2025?",
+  "answer": "eCommerce|e-commerce"
+ },
+ {
+  "ticker": "NVDA",
+  "kind": "named period",
+  "q": "What did they say about Data Center revenue in fiscal 2025?",
+  "answer": "Data Center"
+ },
+ {
+  "ticker": "JPM",
+  "kind": "named period",
+  "q": "What was net interest income in 2024?",
+  "answer": "net interest income"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "named range",
+  "q": "How has gross margin moved since fiscal 2025?",
+  "answer": "gross margin"
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "named range",
+  "q": "What did they say about gross margin between 2024 and 2025?",
+  "answer": "gross margin"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "time phrasing",
+  "q": "How has search advertising revenue grown year-over-year?",
+  "answer": "search and news advertising"
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "time phrasing",
+  "q": "How has Services gross margin changed over the past year?",
+  "answer": "Services gross margin|gross margin"
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "time phrasing",
+  "q": "How exposed are they to foreign exchange rates?",
+  "answer": "foreign currency|foreign exchange"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "time phrasing",
+  "q": "What are the terms of their revolving credit facility?",
+  "answer": "credit facilit|revolving"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "missing period",
+  "q": "What did they say about gross margin in fiscal 2019?",
+  "answer": ""
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "missing period",
+  "q": "How did iPhone sales do in Q2 2018?",
+  "answer": ""
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "named date",
+  "q": "What did they say about gross margin in the quarter ended December 31, 2024?",
+  "answer": "gross margin"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "named date",
+  "q": "What was the effective tax rate in the six months ended December 31, 2024?",
+  "answer": "effective tax rate"
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "named date",
+  "q": "How did iPhone sales do in the December 2024 quarter?",
+  "answer": "iPhone"
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "named date",
+  "q": "What did they say about Services in March 2025?",
+  "answer": "Services"
+ },
+ {
+  "ticker": "WMT",
+  "kind": "named date",
+  "q": "How did eCommerce do in the 2024 holiday quarter?",
+  "answer": "eCommerce|e-commerce"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "named period",
+  "q": "What did they say about Azure in H1 fiscal 2025?",
+  "answer": "Azure"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "named period",
+  "q": "In 2025, what did they say about capital expenditures?",
+  "answer": "property and equipment|capital expenditure"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "relative",
+  "q": "What did they say about Azure last quarter?",
+  "answer": "Azure"
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "relative",
+  "q": "How has Services revenue done over the trailing twelve months?",
+  "answer": "Services"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "relative",
+  "q": "What did they say about capital expenditures a year ago?",
+  "answer": "property and equipment|capital expenditure"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "relative",
+  "q": "What do they expect for capital expenditures next year?",
+  "answer": "property and equipment|capital expenditure|we expect"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "default window",
+  "q": "What are their main risks around AI?",
+  "answer": "AI|artificial intelligence"
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "event",
+  "q": "How has gross margin moved since the pandemic?",
+  "answer": "gross margin"
+ }
+]

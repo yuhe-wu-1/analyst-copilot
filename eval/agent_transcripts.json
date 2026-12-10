@@ -1,0 +1,10 @@
+[
+ {"q": "How much does JPMorgan spend on AI each year, according to management on the last earnings call?",
+  "must_cite": ["earnings call transcript.*700 million"], "expect_tools": ["search_filings"]},
+ {"q": "What did Walmart's CFO say about fuel costs on the Q2 fiscal 2027 call?",
+  "must_cite": ["earnings call transcript.*2 billion of incremental fuel"], "expect_tools": ["search_filings"]},
+ {"q": "According to Target's management, why are home and apparel improving slowly?",
+  "must_cite": ["earnings call transcript.*longer lead time"], "expect_tools": ["search_filings"]},
+ {"q": "What Azure growth did Microsoft guide to on its fiscal 2026 first quarter call, and how much capex growth does it expect this fiscal year?",
+  "must_cite": ["earnings call transcript.*37%", "earnings call transcript.*higher than FY25"], "expect_tools": ["search_filings"]}
+]

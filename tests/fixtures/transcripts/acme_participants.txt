@@ -1,0 +1,62 @@
+Acme Software Corp. (NASDAQ:ACME) Q1 2026 Earnings Conference Call October 28, 2025 5:30 PM ET
+
+Company Participants
+
+Lena Ortiz - Vice President, Investor Relations
+Ravi Menon - Chief Executive Officer
+Dana Whitfield - Chief Financial Officer
+
+Conference Call Participants
+
+Tom Becker - Northbridge Securities
+Priya Shah - Harbor Lane Capital
+
+Operator
+
+Greetings, and welcome to the Acme Software fiscal year 2026 first quarter earnings conference call. At this time, all participants are in a listen-only mode. I would now like to turn the call over to Lena Ortiz.
+
+Lena Ortiz
+
+Good afternoon, and thank you for joining us. On the call with me are Ravi Menon, our CEO, and Dana Whitfield, our CFO. Today's call contains forward-looking statements, which are subject to risks and uncertainties described in our filings.
+
+Ravi Menon
+
+Thank you, Lena. We had a solid start to the fiscal year. Demand for our analytics platform remained strong, and we added more large customers than in any prior first quarter.
+
+We continue to invest in data center capacity to meet that demand, and we expect those investments to support growth over the coming years.
+
+Dana Whitfield
+
+Thanks, Ravi. Revenue was $2.4 billion, up 14% year over year. Gross margin was 71%, down slightly as we absorbed higher infrastructure costs. Capital expenditures were $610 million.
+
+For the second quarter, we expect revenue growth of 12% to 13% and operating margin roughly in line with the prior year.
+
+Question-and-Answer Session
+
+Operator
+
+Our first question comes from the line of Tom Becker with Northbridge Securities. Please proceed.
+
+Tom Becker
+
+Thanks for taking the question. Dana, you mentioned capex of $900 million at last year's investor day as a ceiling. How should we think about the trajectory from here?
+
+Dana Whitfield
+
+Thanks, Tom. We said capex would rise this year, and it has. We now expect capital expenditures to grow sequentially in each quarter of the fiscal year.
+
+Operator
+
+Our next question comes from Priya Shah with Harbor Lane Capital.
+
+Priya Shah
+
+Ravi, how are customers thinking about pricing for the new tier?
+
+Ravi Menon
+
+Early feedback has been positive. Most renewals this quarter moved to the new tier without a change in seat counts.
+
+Operator
+
+That concludes today's question-and-answer session. Thank you for your participation.

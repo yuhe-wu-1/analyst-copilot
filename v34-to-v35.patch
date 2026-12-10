@@ -1,0 +1,45 @@
+diff -ruN a/copilot/analysis/periods.py b/copilot/analysis/periods.py
+--- a/copilot/analysis/periods.py	2026-10-23 21:24:34.076315691 +0000
++++ b/copilot/analysis/periods.py	2026-10-23 21:24:34.085243201 +0000
+@@ -764,9 +764,15 @@
+         future, missing = [], []
+         for t, fs in by_ticker.items():
+             got: list[_Filing] = []
+-            for r in parsed.refs:
+-                sel, status = _select(r, fs, months.get(t), anchor, t)
++            results = [_select(r, fs, months.get(t), anchor, t) for r in parsed.refs]
++            # A future period beside a period that resolved ("2027 expenses on the last earnings
++            # call") is what is being forecast, not where to look: the other reference decides.
++            # Alone, it widens to the latest filings, where any outlook for it would be.
++            resolved = any(status == "ok" and sel for sel, status in results)
++            for sel, status in results:
+                 if status == "future":
++                    if resolved:
++                        continue
+                     sel = current_window(fs)
+                     future.append(t)
+                 got += [f for f in sel if f not in got]
+diff -ruN a/tests/test_transcripts.py b/tests/test_transcripts.py
+--- a/tests/test_transcripts.py	2026-10-23 21:24:34.073245890 +0000
++++ b/tests/test_transcripts.py	2026-10-23 21:24:34.082154349 +0000
+@@ -329,6 +329,20 @@
+     assert {c.accession_no for c in pf.kept} == {"transcript:ACME:20260128"} and pf.label == "the latest earnings call"
+ 
+ 
++def test_a_forecast_year_does_not_widen_a_named_call(tmp_path):
++    """ "2027 expenses on the last earnings call": 2027 is what is forecast, the call is where to
++    look. Found on real JPM data: the future year used to pull in every recent filing."""
++    con = _db(tmp_path)
++    for name in ("acme_dashes.html", "acme_participants.txt", "acme_colons.txt"):
++        _load(con, name)
++    chunks = rag.build_chunks(db.sections_for_rag(con, ["ACME"]))
++    pf = periods.resolve(chunks, "What did they say about fiscal 2028 margins on the last earnings call?",
++                         pd.Timestamp("2026-02-15"))
++    assert {c.accession_no for c in pf.kept} == {"transcript:ACME:20260128"}
++    pf = periods.resolve(chunks, "What is the outlook for fiscal 2028?", pd.Timestamp("2026-02-15"))
++    assert "q1" in {c.accession_no for c in pf.kept} and "isn't covered" in pf.note   # alone: unchanged
++
++
+ def test_as_of_sees_a_call_only_once_it_was_public(tmp_path):
+     con = _db(tmp_path)
+     _load(con, "acme_participants.txt")

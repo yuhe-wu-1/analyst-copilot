@@ -1,0 +1,7 @@
+{
+ "_note": "Tickers whose company re-registered with the SEC under a new CIK (e.g. a holding-company reorganization or a move to another state). The ticker now maps to the new CIK, so earlier filings and XBRL figures are taken from the old CIK, but only those filed before 'until': after that date the old company is a subsidiary, and its own filings are not the parent's reports.",
+ "XOM": [
+  {"cik": 34088, "name": "Exxon Mobil Corp (New Jersey)", "until": "2026-07-01",
+   "why": "Redomiciled to Texas on 2026-07-01: ExxonMobil Holdings Corp became the listed parent under XOM."}
+ ]
+}

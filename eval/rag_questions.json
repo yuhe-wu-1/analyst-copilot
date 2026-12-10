@@ -1,0 +1,128 @@
+[
+ {
+  "ticker": "MSFT",
+  "kind": "filing words",
+  "q": "What is the status of the IRS audit and the proposed tax adjustments?",
+  "answer": "Notices of Proposed Adjustment"
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "filing words",
+  "q": "What did they say about the Digital Markets Act?",
+  "answer": "Digital Markets Act"
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "filing words",
+  "q": "What happened in the Epic Games litigation?",
+  "answer": "Epic"
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "filing words",
+  "q": "How are Greater China net sales trending?",
+  "answer": "Greater China"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "filing words",
+  "q": "What is the relationship with OpenAI?",
+  "answer": "OpenAI"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "filing words",
+  "q": "How did the Activision Blizzard acquisition affect results?",
+  "answer": "Activision"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "filing words",
+  "q": "Was there any goodwill impairment?",
+  "answer": "goodwill.*impair|impair.*goodwill"
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "filing words",
+  "q": "How do tariffs affect the company?",
+  "answer": "tariff"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "analyst words",
+  "q": "How big is the contracted backlog?",
+  "answer": "remaining performance obligation"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "analyst words",
+  "q": "How much are they spending on capex?",
+  "answer": "additions to property and equipment|capital expenditure"
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "analyst words",
+  "q": "How much stock did they buy back?",
+  "answer": "repurchase"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "analyst words",
+  "q": "Did they have layoffs?",
+  "answer": "severance|headcount|workforce reduction|reduction in force"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "analyst words",
+  "q": "How exposed are they to FX moves?",
+  "answer": "foreign exchange|foreign currency"
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "analyst words",
+  "q": "Is the DOJ antitrust case a risk?",
+  "answer": "Department of Justice"
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "analyst words",
+  "q": "Do they rely on single-source suppliers?",
+  "answer": "single source|sole source|single-source|limited number of"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "analyst words",
+  "q": "Did they change how long servers are depreciated?",
+  "answer": "useful li"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "analyst words",
+  "q": "Are they compute constrained on AI?",
+  "answer": "capacity constraint|capacity-constrained|AI capacity|datacenter capacity|infrastructure capacity"
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "analyst words",
+  "q": "What does the EU antitrust regulation mean for the App Store?",
+  "answer": "Digital Markets Act|European Commission"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "over time",
+  "q": "How has the IRS tax dispute changed over time?",
+  "answer": "Notices of Proposed Adjustment"
+ },
+ {
+  "ticker": "AAPL",
+  "kind": "over time",
+  "q": "How has the Epic Games case evolved across filings?",
+  "answer": "Epic"
+ },
+ {
+  "ticker": "MSFT",
+  "kind": "over time",
+  "q": "How has the OpenAI relationship changed over the last few quarters?",
+  "answer": "OpenAI"
+ }
+]

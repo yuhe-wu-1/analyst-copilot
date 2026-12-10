@@ -1,0 +1,28 @@
+{
+ "_note": "Companies for testing search. 'core' adds one or two per industry to the original seven; 'full' adds the rest. Each industry brings its own vocabulary (banks: net interest income, charge-offs; pharma: pipeline, patent cliffs; utilities: rate cases). Except AAPL and MSFT, none was used to build or tune the search.",
+ "core": {
+  "Tech": ["AAPL", "MSFT", "NVDA", "INTC", "CSCO"],
+  "Banks and payments": ["JPM", "BAC", "V"],
+  "Insurers": ["PGR"],
+  "Healthcare": ["JNJ", "PFE", "UNH"],
+  "Consumer": ["WMT", "KO", "NKE"],
+  "Industrials": ["CAT", "BA"],
+  "Energy": ["XOM"],
+  "Utilities": ["NEE"],
+  "REITs": ["PLD"],
+  "Media": ["NFLX"],
+  "Autos": ["TSLA"]
+ },
+ "full": {
+  "Tech": ["ADBE", "AVGO", "QCOM", "IBM"],
+  "Banks and payments": ["GS", "MS"],
+  "Insurers": ["MET"],
+  "Healthcare": ["LLY", "MRK", "ABT"],
+  "Consumer": ["PG", "PEP", "COST", "HD", "MCD"],
+  "Industrials": ["GE", "HON", "UPS", "DE"],
+  "Energy": ["CVX"],
+  "Utilities": ["DUK"],
+  "REITs": ["AMT", "O"],
+  "Media and telecom": ["DIS", "VZ"]
+ }
+}

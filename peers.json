@@ -1,0 +1,5 @@
+{
+  "_note": "Peer groups used in briefs. Edit freely: 4-6 US-listed companies that file 10-Ks.",
+  "MSFT": ["AAPL", "GOOGL", "AMZN", "ORCL", "CRM"],
+  "AAPL": ["MSFT", "GOOGL", "AMZN", "META", "DELL"]
+}

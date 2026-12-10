@@ -1,0 +1,14 @@
+[
+ {"ticker": "AAPL", "kind": "analyst words", "q": "How fast is the services business growing?", "answer": "Services net sales|Services revenue"},
+ {"ticker": "AAPL", "kind": "analyst words", "q": "Are product GMs under pressure?", "answer": "gross margin"},
+ {"ticker": "MSFT", "kind": "analyst words", "q": "What is their tax rate this year?", "answer": "effective tax rate"},
+ {"ticker": "MSFT", "kind": "analyst words", "q": "Do they use short-term borrowing?", "answer": "commercial paper"},
+ {"ticker": "AAPL", "kind": "analyst words", "q": "How much do they pay out to shareholders each quarter?", "answer": "dividend"},
+ {"ticker": "MSFT", "kind": "analyst words", "q": "How is the gaming segment performing?", "answer": "Xbox|Gaming"},
+ {"ticker": "AAPL", "kind": "analyst words", "q": "How are handset sales doing?", "answer": "iPhone"},
+ {"ticker": "MSFT", "kind": "analyst words", "q": "Is the professional networking business growing?", "answer": "LinkedIn"},
+ {"ticker": "AAPL", "kind": "analyst words", "q": "How much does a strong dollar hurt them?", "answer": "foreign currency|foreign exchange"},
+ {"ticker": "MSFT", "kind": "analyst words", "q": "How worried are they about hackers?", "answer": "cybersecurity|cyberattack|nation-state"},
+ {"ticker": "AAPL", "kind": "analyst words", "q": "How much is SBC?", "answer": "stock-based compensation|share-based compensation"},
+ {"ticker": "MSFT", "kind": "over time", "q": "How has search advertising revenue trended over the past few years?", "answer": "Search and news advertising"}
+]

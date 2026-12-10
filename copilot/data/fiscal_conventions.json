@@ -1,0 +1,6 @@
+{
+ "_note": "Companies that name their fiscal year by the calendar year it STARTS in. Most name it by the year it ends (Walmart's fiscal 2025 ended January 31, 2025), which is the default. These retailers end their year in late January or early February and name it by the year before: Target's fiscal 2024 ended February 1, 2025; Home Depot's fiscal 2024 ended February 2, 2025; Lowe's fiscal 2024 ended January 31, 2025.",
+ "TGT": "start",
+ "HD": "start",
+ "LOW": "start"
+}

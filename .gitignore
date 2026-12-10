@@ -1,0 +1,15 @@
+# Secrets and local data: never commit these
+.env
+store/
+*.htm
+# Python clutter
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+.env
+store/
+.venv/
+reports/
+__pycache__/
+.pytest_cache/

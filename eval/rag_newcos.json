@@ -1,0 +1,98 @@
+[
+ {
+  "ticker": "JPM",
+  "kind": "filing words",
+  "q": "How much net interest income did they earn?",
+  "answer": "net interest income"
+ },
+ {
+  "ticker": "JPM",
+  "kind": "analyst words",
+  "q": "Are card losses rising?",
+  "answer": "charge-off"
+ },
+ {
+  "ticker": "JPM",
+  "kind": "analyst words",
+  "q": "How much capital cushion do they have?",
+  "answer": "CET1|Common Equity Tier 1"
+ },
+ {
+  "ticker": "WMT",
+  "kind": "filing words",
+  "q": "How fast is eCommerce growing?",
+  "answer": "eCommerce|e-commerce"
+ },
+ {
+  "ticker": "WMT",
+  "kind": "filing words",
+  "q": "How is Sam's Club performing?",
+  "answer": "Sam's Club"
+ },
+ {
+  "ticker": "WMT",
+  "kind": "analyst words",
+  "q": "How much do members pay in fees?",
+  "answer": "membership"
+ },
+ {
+  "ticker": "NVDA",
+  "kind": "filing words",
+  "q": "How much revenue comes from Data Center?",
+  "answer": "Data Center"
+ },
+ {
+  "ticker": "NVDA",
+  "kind": "analyst words",
+  "q": "Can they still sell chips to China?",
+  "answer": "export control|export restriction|license requirement"
+ },
+ {
+  "ticker": "NVDA",
+  "kind": "analyst words",
+  "q": "Do a few buyers account for most sales?",
+  "answer": "direct customer|indirect customer"
+ },
+ {
+  "ticker": "JNJ",
+  "kind": "filing words",
+  "q": "What is happening with the talc lawsuits?",
+  "answer": "talc"
+ },
+ {
+  "ticker": "JNJ",
+  "kind": "filing words",
+  "q": "How did the Kenvue separation affect results?",
+  "answer": "Kenvue"
+ },
+ {
+  "ticker": "JNJ",
+  "kind": "analyst words",
+  "q": "Will Medicare price negotiation hurt drug sales?",
+  "answer": "Inflation Reduction Act|price negotiation|negotiated price"
+ },
+ {
+  "ticker": "INTC",
+  "kind": "analyst words",
+  "q": "Why did they take big write-downs?",
+  "answer": "impairment"
+ },
+ {
+  "ticker": "INTC",
+  "kind": "filing words",
+  "q": "How is the foundry business doing?",
+  "answer": "Foundry"
+ },
+ {
+  "ticker": "INTC",
+  "kind": "filing words",
+  "q": "What do they say about CHIPS Act funding?",
+  "answer": "CHIPS"
+ },
+ {
+  "ticker": "NVDA",
+  "kind": "over time",
+  "q": "How has Data Center revenue trended over recent quarters?",
+  "answer": "Data Center"
+ }
+]

@@ -1,0 +1,65 @@
+[
+ {
+  "q": "What drove JPMorgan's net interest income in the latest quarter?",
+  "must_cite": [
+   "net interest income"
+  ],
+  "expect_tools": [
+   "search_filings"
+  ]
+ },
+ {
+  "q": "What is JPMorgan's gross margin?",
+  "unanswerable": true,
+  "must_not_cite": "[Gg]ross[ _]margin"
+ },
+ {
+  "q": "How have Walmart's margins trended over the last eight quarters?",
+  "must_cite": [
+   "WMT (gross_margin|operating_margin)"
+  ],
+  "expect_tools": [
+   "get_metric_history"
+  ]
+ },
+ {
+  "q": "How much of NVIDIA's growth comes from data centers, and what does it say about selling to China?",
+  "must_cite": [
+   "Data Center",
+   "China|export"
+  ]
+ },
+ {
+  "q": "How does NVIDIA's P/E compare with its own 5-year history?",
+  "must_cite": [
+   "P/E",
+   "median of past 5 years"
+  ],
+  "expect_tools": [
+   "get_company_facts"
+  ]
+ },
+ {
+  "q": "What is the status of Johnson & Johnson's talc litigation?",
+  "must_cite": [
+   "talc"
+  ],
+  "expect_tools": [
+   "search_filings"
+  ]
+ },
+ {
+  "q": "Is Intel profitable, and what charges have hurt its results?",
+  "must_cite": [
+   "INTC .*([Nn]et income|net_income|[Nn]et margin|net_margin)",
+   "impairment|restructuring"
+  ]
+ },
+ {
+  "q": "What was Walmart's most recent quarterly revenue growth?",
+  "as_of": "2025-03-01",
+  "must_cite": [
+   "2024-10-31"
+  ]
+ }
+]

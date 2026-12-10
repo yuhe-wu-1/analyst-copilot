@@ -1,0 +1,14 @@
+{
+ "_note": "Companies for the coverage test, chosen so each industry stresses something AAPL/MSFT don't. None was used to build or tune the system.",
+ "Tech": ["CSCO", "IBM", "ADBE", "AVGO", "QCOM"],
+ "Media and telecom": ["DIS", "NFLX", "VZ"],
+ "Banks, brokers, payments": ["BAC", "GS", "MS", "V"],
+ "Insurers": ["PGR", "MET"],
+ "Healthcare": ["PFE", "UNH", "LLY", "MRK", "ABT"],
+ "Consumer": ["KO", "PG", "PEP", "COST", "HD", "MCD", "NKE"],
+ "Industrials": ["CAT", "BA", "GE", "HON", "UPS", "DE"],
+ "Energy": ["XOM", "CVX"],
+ "Utilities": ["NEE", "DUK"],
+ "REITs": ["PLD", "AMT", "O"],
+ "Other": ["TSLA"]
+}
