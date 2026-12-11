@@ -59,13 +59,26 @@ _BACKTEST = [re.compile(rf"\b{_NUM}\s+(?:VaR\s+)?back-?testing\s+exceptions?", r
              re.compile(rf"there\s+(?:were|was)\s+{_NUM}\s+(?:VaR\s+)?(?:back-?testing\s+)?exceptions?", re.I)]
 _LOSS_DAYS = [re.compile(rf"(?:trading\s+)?losses\s+on\s+{_NUM}\s+(?:of\s+the\s+)?(?:\d+\s+)?(?:trading\s+)?days", re.I),
               re.compile(rf"\b{_NUM}\s+(?:trading\s+)?days\s+(?:with|of)\s+(?:net\s+)?(?:trading\s+)?losses", re.I)]
-_CONFIDENCE = re.compile(r"(9\d(?:\.\d)?)\s?%\s+confidence", re.I)
+_CONFIDENCE = re.compile(r"(9\d(?:\.\d)?)\s?(?:%|percent)\s+confidence", re.I)
+_LEVEL = re.compile(r"\b(9\d(?:\.\d)?)\s?(?:%|percent)", re.I)   # "99 percent" in a heading or title
 _HORIZON = re.compile(r"\b(one|1|ten|10)[- ]day\b", re.I)
 
 
 def _count(tok: str) -> int:
     t = tok.lower()
     return 0 if t == "no" else _NUMWORD.get(t, None) if t in _NUMWORD else int(t)
+
+
+def _basis(label: str, col: str, title: str, risk_type: str) -> str:
+    """What makes a VaR figure comparable with another: its confidence level (99% and 95% VaR are
+    different numbers, and some banks report both), and, for rows that aren't a plain risk type or
+    the firm-wide total, the portfolio they describe ("fair value option loans")."""
+    lvl = _LEVEL.search(col) or _LEVEL.search(title)
+    parts = [f"{lvl.group(1)}%"] if lvl else []
+    plain = label.strip().lower()
+    if risk_type == "other" or (risk_type == "total" and len(plain.split()) > 3):
+        parts.append(re.sub(r"\s+", " ", plain)[:70])
+    return " | ".join(parts)
 
 
 def _risk_type(label: str) -> str:
@@ -147,7 +160,7 @@ def extract_tables(text: str, filing_end: pd.Timestamp, source: str) -> list[dic
                 if v:
                     out.append({"metric": "var", "risk_type": rt, "stat": _stat(col), "value": v[0], "unit": v[1],
                                 "period_end": _period(col, filing_end), "label": f"{label} | {col}",
-                                "source": f"{source}: {title[:80]}"})
+                                "source": f"{source}: {title[:80]}", "basis": _basis(label, col, title, rt)})
     elif sens:
         metric = "eve_sensitivity" if re.search(r"economic value|\bEVE\b", head, re.I) else "nii_sensitivity"
         for label, cells in rows:
@@ -214,7 +227,7 @@ def extract_filing(sections: dict[str, list[str]], filing_end, accession_no: str
             rows += extract_text(paras, filing_end, name)
     seen, out = set(), []
     for r in rows:                                  # the same figure can appear in two sections
-        key = (r["metric"], r["risk_type"], r["stat"], r["period_end"], round(r["value"], 6))
+        key = (r["metric"], r["risk_type"], r["stat"], r["period_end"], r.get("basis", ""), round(r["value"], 6))
         if key not in seen:
             seen.add(key)
             out.append({"ticker": ticker, "accession_no": accession_no, "form": form, "filing_end": filing_end, **r})
@@ -229,7 +242,8 @@ def series(rows: pd.DataFrame) -> pd.DataFrame:
     df = rows.copy()
     df["own"] = df["period_end"] == df["filing_end"]
     df = df.sort_values(["own", "filing_end"], ascending=[False, True])
-    return df.drop_duplicates(["metric", "risk_type", "stat", "period_end"]).sort_values("period_end")
+    df["basis"] = df.get("basis", "").fillna("") if "basis" in df else ""
+    return df.drop_duplicates(["metric", "risk_type", "stat", "basis", "period_end"]).sort_values("period_end")
 
 
 def flag_changes(s: pd.DataFrame) -> list[dict]:
@@ -242,22 +256,28 @@ def flag_changes(s: pd.DataFrame) -> list[dict]:
             d = d[d["risk_type"] == risk_type]
         if stat is not None:
             d = d[d["stat"] == stat]
-        for key, g in d.groupby(["risk_type", "stat"]):
+        for key, g in d.groupby(["risk_type", "stat", "basis"]):
             g = g.sort_values("period_end")
             for (_, a), (_, b) in zip(g.iterrows(), g.iloc[1:].iterrows()):
                 yield key, a, b
 
-    for stat in ("avg", "end"):
-        for (rt, st), a, b in pairs("var", "total", stat):
+    # Total VaR: the average if the bank gives one, else period-end, else the single value a table
+    # with no statistic headings gives (BAC). Each confidence level and portfolio is compared only
+    # with itself.
+    for stat in ("avg", "end", "value"):
+        found = False
+        for (rt, st, bs), a, b in pairs("var", "total", stat):
             if a["value"] > 0 and b["value"] / a["value"] - 1 > 0.20:
-                flags.append(_flag(b, "total_var_up", f"total VaR ({st}) rose {b['value'] / a['value'] - 1:.0%}, "
+                flags.append(_flag(b, "total_var_up", f"total VaR{_b(bs)} ({st}) rose {b['value'] / a['value'] - 1:.0%}, "
                                    f"from ${a['value']:,.0f}m to ${b['value']:,.0f}m", a))
-        if any(f["flag"] == "total_var_up" for f in flags):
+            found = found or len(s[(s["metric"] == "var") & (s["risk_type"] == "total") & (s["stat"] == stat)]) > 0
+        if found:
             break
-    for (rt, st), a, b in pairs("var", stat="avg"):
-        if rt not in ("total", "diversification", "other") and a["value"] > 0 and b["value"] / a["value"] - 1 > 0.50:
-            flags.append(_flag(b, "risk_type_var_up", f"{rt.replace('_', ' ')} VaR (avg) rose {b['value'] / a['value'] - 1:.0%}, "
-                               f"from ${a['value']:,.0f}m to ${b['value']:,.0f}m", a))
+    for st_name in ("avg", "value"):
+        for (rt, st, bs), a, b in pairs("var", stat=st_name):
+            if rt not in ("total", "diversification", "other") and a["value"] > 0 and b["value"] / a["value"] - 1 > 0.50:
+                flags.append(_flag(b, "risk_type_var_up", f"{rt.replace('_', ' ')} VaR{_b(bs)} ({st}) rose "
+                                   f"{b['value'] / a['value'] - 1:.0%}, from ${a['value']:,.0f}m to ${b['value']:,.0f}m", a))
     for _, a, b in pairs("backtest_exceptions"):
         if b["value"] > a["value"]:
             flags.append(_flag(b, "backtest_exceptions_up", f"backtesting exceptions rose from {a['value']:.0f} to {b['value']:.0f}", a))
@@ -266,7 +286,7 @@ def flag_changes(s: pd.DataFrame) -> list[dict]:
             flags.append(_flag(r, "backtest_yellow_zone", f"{r['value']:.0f} backtesting exceptions: at or above 5, the "
                                "Basel yellow zone for a 99% one-day VaR over 250 days", None))
     for metric in ("nii_sensitivity", "eve_sensitivity"):
-        for (shock, _), a, b in pairs(metric):
+        for (shock, _, _), a, b in pairs(metric):
             if a["unit"] == b["unit"] and a["value"] * b["value"] < 0:
                 flags.append(_flag(b, "sensitivity_sign_change", f"{metric.replace('_', ' ')} to {shock} changed sign, "
                                    f"from {a['value']:+,.0f} to {b['value']:+,.0f} ({b['unit']})", a))
@@ -276,6 +296,10 @@ def flag_changes(s: pd.DataFrame) -> list[dict]:
                 flags.append(_flag(b, "methodology_change", f"VaR {what} changed from {a['value']:g} to {b['value']:g}: "
                                    "VaR is not comparable with earlier periods", a))
     return flags
+
+
+def _b(basis: str) -> str:
+    return f" [{basis}]" if basis else ""
 
 
 def _flag(row, flag: str, message: str, prior) -> dict:

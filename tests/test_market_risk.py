@@ -134,3 +134,45 @@ def test_tables_are_found_in_any_section():
     rows = MR.extract_filing(moved, "2025-09-30", "q3", "10-Q", "C")
     assert any(r["metric"] == "var" and r["value"] == 59.0 for r in rows)
     assert any(r["metric"] == "backtest_exceptions" and r["value"] == 6 for r in rows)
+
+
+def _bac(period, v99, v95, fvo):
+    """BAC-style: one table, VaR at 99 and 95 percent, a covered-positions total and a separate
+    fair-value-option portfolio, as in the real filings' extracted labels."""
+    html = (f"<table><tr><td></td><td colspan=2>Three Months Ended {period}</td></tr>"
+            f"<tr><td>(Dollars in millions)</td><td>99 percent</td><td>95 percent</td></tr>"
+            f"<tr><td>Interest rate</td><td>30</td><td>20</td></tr>"
+            f"<tr><td>Total covered positions portfolio</td><td>{v99}</td><td>{v95}</td></tr>"
+            f"<tr><td>Fair value option loans</td><td>{fvo}</td><td>5</td></tr></table>")
+    return {"mdna_tables": [_t(html, "Market Risk VaR for Trading Activities")]}
+
+
+def test_confidence_levels_and_portfolios_are_kept_apart():
+    """Regression: BAC reports 99% and 95% VaR and several portfolios. They collapsed into one
+    series, so one was kept arbitrarily and flags compared unlike numbers."""
+    rows = (MR.extract_filing(_bac("June 30, 2025", 60, 40, 14), "2025-06-30", "a", "10-Q", "BAC")
+            + MR.extract_filing(_bac("September 30, 2025", 62, 41, 20), "2025-09-30", "b", "10-Q", "BAC"))
+    s = MR.series(pd.DataFrame(rows))
+    tot = s[(s.metric == "var") & (s.risk_type == "total") & (s.period_end == "2025-09-30")]
+    assert sorted(tot.basis) == ["95%", "99%"] or len(set(tot.basis)) == 2
+    assert {b.split(" | ")[0] for b in tot.basis} == {"95%", "99%"}
+    other = s[(s.risk_type == "other") & (s.period_end == "2025-09-30")]
+    assert any("fair value option loans" in b for b in other.basis)
+    flags = MR.flag_changes(s)
+    assert not any("total VaR" in f["message"] and "rose" in f["message"] for f in flags)   # 60->62, 40->41: small
+    big = (MR.extract_filing(_bac("June 30, 2025", 60, 40, 14), "2025-06-30", "a", "10-Q", "BAC")
+           + MR.extract_filing(_bac("September 30, 2025", 90, 41, 14), "2025-09-30", "b", "10-Q", "BAC"))
+    msgs = [f["message"] for f in MR.flag_changes(MR.series(pd.DataFrame(big)))]
+    assert any("total VaR [99% | total covered positions portfolio] (value) rose 50%" in m for m in msgs)
+
+
+def test_old_database_gets_the_basis_column(tmp_path):
+    import duckdb
+    path = tmp_path / "old.duckdb"
+    c = duckdb.connect(str(path))
+    c.execute("CREATE TABLE risk_metrics (ticker VARCHAR, accession_no VARCHAR, form VARCHAR, period_end DATE, "
+              "metric VARCHAR, risk_type VARCHAR, stat VARCHAR, value DOUBLE, unit VARCHAR, label VARCHAR, source VARCHAR)")
+    c.close()
+    con = db.connect(path)
+    n = db.save_risk_metrics(con, "BAC", [{"ticker": "BAC", "metric": "var", "value": 1.0, "basis": "99%"}])
+    assert n == 1 and con.execute("SELECT basis FROM risk_metrics").fetchone()[0] == "99%"

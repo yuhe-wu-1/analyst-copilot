@@ -59,18 +59,21 @@ def report(per_bank: dict[str, list[dict]]) -> tuple[str, list[dict]]:
         flags = MR.flag_changes(s)
         all_flags += flags
         lines += [f"## {t}", ""]
-        var = s[(s["metric"] == "var") & (s["risk_type"] == "total")]
-        if len(var):
+        var_all = s[(s["metric"] == "var") & (s["risk_type"] == "total")]
+        for basis, var in sorted(var_all.groupby("basis"), key=lambda kv: -len(kv[1]))[:3]:
+            name = f" [{basis}]" if basis else ""
             pivot = var.pivot_table(index="period_end", columns="stat", values="value", aggfunc="first").tail(8)
-            lines += ["Total VaR, $ millions (latest 8 periods):", "", "| Period | " + " | ".join(pivot.columns) + " |",
+            lines += [f"Total VaR{name}, $ millions (latest 8 periods):", "", "| Period | " + " | ".join(pivot.columns) + " |",
                       "|---|" + "---|" * len(pivot.columns)]
             for d, r in pivot.iterrows():
                 lines.append(f"| {pd.Timestamp(d):%Y-%m-%d} | " + " | ".join("-" if pd.isna(v) else f"{v:,.0f}" for v in r) + " |")
             lines.append("")
-            last = s[(s["metric"] == "var") & (s["period_end"] == var["period_end"].max())]
+        if len(var_all):
+            last = s[(s["metric"] == "var") & (s["period_end"] == var_all["period_end"].max()) & (s["basis"] == var_all["basis"].mode()[0])]
             by = last.pivot_table(index="risk_type", columns="stat", values="value", aggfunc="first")
             by = by.reindex([x for x in RISK_ORDER if x in by.index])
-            lines += [f"VaR by risk type, period ended {var['period_end'].max():%Y-%m-%d}, $ millions:", "",
+            lines += [f"VaR by risk type, period ended {var_all['period_end'].max():%Y-%m-%d}"
+                      f"{' [' + var_all['basis'].mode()[0] + ']' if var_all['basis'].mode()[0] else ''}, $ millions:", "",
                       "| Risk type | " + " | ".join(by.columns) + " |", "|---|" + "---|" * len(by.columns)]
             for rt, r in by.iterrows():
                 lines.append(f"| {rt.replace('_', ' ')} | " + " | ".join("-" if pd.isna(v) else f"{v:,.0f}" for v in r) + " |")
@@ -115,7 +118,7 @@ def main() -> None:
     out.mkdir(exist_ok=True)
     md, cs = out / f"market_risk_{date.today():%Y%m%d}.md", out / f"market_risk_{date.today():%Y%m%d}.csv"
     md.write_text(text)
-    cols = ["ticker", "form", "accession_no", "period_end", "metric", "risk_type", "stat", "value", "unit", "label", "source"]
+    cols = ["ticker", "form", "accession_no", "period_end", "metric", "risk_type", "stat", "basis", "value", "unit", "label", "source"]
     with cs.open("w", newline="") as f:
         w = csv.DictWriter(f, cols, extrasaction="ignore")
         w.writeheader()
