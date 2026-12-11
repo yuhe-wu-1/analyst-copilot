@@ -212,6 +212,23 @@ and China, AI demand, customer concentration, supply chain, tariffs, Taiwan, CHI
 energy); the most informative changes, quoted with their source; and revenue recognition changes. Every
 line comes from the data. Default companies: NVDA, AMD, INTC, AVGO, QCOM, MU, AMAT, LRCX (`--tickers` to change).
 
+## Market risk: banks
+
+```bash
+python -m scripts.ingest JPM BAC C WFC GS MS        # if not loaded (v30 or later, so tables are kept)
+python -m scripts.market_risk                         # extract, save, flag, report
+```
+
+Reads each bank's 10-K and 10-Q market-risk section (Item 7A) and MD&A, where many banks put their
+"Market Risk Management" disclosures, and extracts: VaR by risk type (interest rate, FX, equity,
+commodity, credit, diversification, total) and statistic (average, high, low, period end); net interest
+income and economic value of equity sensitivity by rate shock (+200bp, -100bp...); backtesting
+exceptions; trading loss days; and VaR confidence level and holding period. Saved to the
+`risk_metrics` table, each with its source. Flags: total VaR up over 20%; a risk type up over 50%;
+backtesting exceptions rising, or at 5+ (the Basel yellow zone); a sensitivity changing sign; a change
+in VaR methodology. Writes `reports/market_risk_YYYYMMDD.md` and a CSV of every number.
+Layouts differ by bank: the report starts with extraction coverage, so check banks with few numbers.
+
 ## Part 1: collect the data
 
 ```bash

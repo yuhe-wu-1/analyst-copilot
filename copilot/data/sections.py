@@ -198,9 +198,14 @@ def serialize_table(table, title: str = "") -> str | None:
     for grp, label, values in data:
         name = " ".join(x for x in (grp.rstrip(":"), label) if x).strip() or "values"
         money = not _NOT_MONEY.search(name)
+        # A row with values only in some columns (e.g. a VaR diversification row with averages but
+        # blank min/max): if its values match the "average" columns, they're those.
+        avg_cols = [i for i, c in enumerate(cols) if re.search(r"\bavg\b|average", c, re.I)]
+        heads = (cols if len(values) == width else
+                 [cols[i] for i in avg_cols] if avg_cols and len(values) == len(avg_cols) else [""] * len(values))
         parts = []
         for i, v in enumerate(values):
-            head = cols[i] if len(values) == width and i < width else ""
+            head = heads[i] if i < len(heads) else ""
             parts.append(f"{head} {_fmt_value(v, scale, money)}".strip())
         lines.append(f"{name}: {'; '.join(parts)}.")
     head = f"Table{': ' + title if title else ''}{f' (in {scale})' if scale else ''}:"
