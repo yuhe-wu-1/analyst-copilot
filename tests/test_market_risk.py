@@ -125,3 +125,12 @@ def test_script_end_to_end(tmp_path):
     assert con.execute("SELECT count(*) FROM risk_metrics WHERE metric = 'var'").fetchone()[0] > 0
     text, flags = S.report({"JPM": rows})
     assert "| JPM | 2 | 2 | 2 | 2 |" in text and "| 2025-09-30 | 59 | 70 | 50 |" in text and len(flags) == 6
+
+
+def test_tables_are_found_in_any_section():
+    """Citi's VaR tables sit in risk_factors_tables, not market_risk or mdna."""
+    f = _filing("September 30, 2025", "September 30, 2024", "59", "16", "(700)", "6", "99")
+    moved = {"risk_factors_tables": f["mdna_tables"], "financial_statements": f["market_risk"]}
+    rows = MR.extract_filing(moved, "2025-09-30", "q3", "10-Q", "C")
+    assert any(r["metric"] == "var" and r["value"] == 59.0 for r in rows)
+    assert any(r["metric"] == "backtest_exceptions" and r["value"] == 6 for r in rows)

@@ -28,7 +28,7 @@ import re
 
 import pandas as pd
 
-RISK_SECTIONS = ("market_risk", "market_risk_tables", "mdna", "mdna_tables")
+TEXT_SECTIONS = ("market_risk", "mdna", "risk_factors", "financial_statements")
 
 RISK_TYPES = [        # first match wins: more specific first
     ("diversification", r"diversif|portfolio effect|correlation benefit|offset"),
@@ -200,15 +200,18 @@ def extract_text(paragraphs: list[str], filing_end: pd.Timestamp, source: str) -
 
 
 def extract_filing(sections: dict[str, list[str]], filing_end, accession_no: str, form: str, ticker: str) -> list[dict]:
-    """Every market-risk number in one filing's risk sections."""
+    """Every market-risk number in one filing. Tables are recognised by their content (VaR, or a
+    rate-shock sensitivity), so they're read from every section: some banks' parsed sections don't
+    line up with the Items (Citi's tables sit in risk_factors_tables). Standard sentences are read
+    from the sections where market-risk text lives."""
     filing_end = pd.Timestamp(filing_end)
     rows = []
-    for name in RISK_SECTIONS:
-        for para in sections.get(name, []):
-            if name.endswith("_tables"):
+    for name, paras in sections.items():
+        if name.endswith("_tables"):
+            for para in paras:
                 rows += extract_tables(para, filing_end, name)
-        if not name.endswith("_tables"):
-            rows += extract_text(sections.get(name, []), filing_end, name)
+        elif name in TEXT_SECTIONS:
+            rows += extract_text(paras, filing_end, name)
     seen, out = set(), []
     for r in rows:                                  # the same figure can appear in two sections
         key = (r["metric"], r["risk_type"], r["stat"], r["period_end"], round(r["value"], 6))
