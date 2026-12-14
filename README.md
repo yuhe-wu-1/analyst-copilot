@@ -212,6 +212,24 @@ and China, AI demand, customer concentration, supply chain, tariffs, Taiwan, CHI
 energy); the most informative changes, quoted with their source; and revenue recognition changes. Every
 line comes from the data. Default companies: NVDA, AMD, INTC, AVGO, QCOM, MU, AMAT, LRCX (`--tickers` to change).
 
+## Market snapshot: stocks, rates, credit, FX, commodities, crypto
+
+```bash
+python -m scripts.market_snapshot --fetch            # download 2 years of prices (+ FRED if FRED_API_KEY)
+python -m scripts.market_snapshot --summarize        # report + a verified AI note
+python -m scripts.market_snapshot --as-of 2026-11-06 # as it looked at that day's close
+```
+
+Tracks the watchlist in `copilot/data/watchlist.json`: equity indices, Treasury and credit ETFs, the
+dollar, EUR/USD, USD/JPY, gold, oil, Bitcoin, Ether, a spot bitcoin ETF and Coinbase (yfinance), plus
+the fed funds rate, 2- and 10-year Treasury yields, investment-grade and high-yield credit spreads and
+the VIX (FRED, free key). Reports returns over 1 week, 1 month, year to date and 1 year; basis-point
+changes for yields and spreads; the 2s10s curve; volatility; distance from the 1-year high; the week's
+largest moves; and 3-month correlations (Bitcoin with the Nasdaq and gold, stocks with bonds and the
+dollar). Every number is calculated in code and point in time; the optional note quotes them with fact
+IDs and is checked by the verifier, and describes what moved, not why. The agent has the same data as
+its `market_move` tool, so it can combine price moves with what companies' filings say.
+
 ## Market risk: banks
 
 ```bash

@@ -282,6 +282,18 @@ def get_filing_changes(ctx: Context, ticker: str, min_materiality: int = 2, cont
 # ---- the tool definitions the model sees --------------------------------------------------------
 
 TOOLS = [
+    {"name": "market_move",
+     "description": "How markets moved over a window, as of the session date: returns for stocks, ETFs, indices, "
+                    "FX, commodities and crypto; basis-point changes for Treasury yields and credit spreads; point "
+                    "changes for the VIX; plus volatility, the distance from the 1-year high, and correlations "
+                    "between listed pairs. Each number has an ID like [F12]. Symbols from the watchlist, e.g. "
+                    "^GSPC, ^IXIC, TLT, HYG, DX-Y.NYB, EURUSD=X, GC=F, CL=F, BTC-USD, ETH-USD, IBIT, COIN, DGS10, "
+                    "DGS2, BAMLH0A0HYM2, VIXCLS. Prices only show what moved, not why: combine with "
+                    "search_filings for explanations.",
+     "input_schema": {"type": "object", "properties": {
+         "symbols": {"type": "array", "items": {"type": "string"}},
+         "window": {"type": "string", "enum": ["1W", "1M", "3M", "YTD", "1Y"]}},
+         "required": ["symbols"]}},
     {"name": "search_changes",
      "description": "What changed in the filings on a topic: every paragraph added, deleted or reworded "
                     "between a filing and the same filing a year earlier, with the text before and after, "
@@ -347,9 +359,41 @@ TOOLS = [
          "limit": {"type": "integer", "minimum": 1, "maximum": 25}},
          "required": ["ticker"]}},
 ]
+def market_move(ctx: Context, symbols, window: str = "1M") -> str:
+    """How markets moved: returns (prices), basis-point changes (rates, spreads) or point changes
+    (the VIX) over a window, plus volatility and the distance from the 1-year high, as known at the
+    session's as-of date. Symbols come from copilot/data/watchlist.json."""
+    from copilot.analysis import markets as M
+    watch = M.load_watchlist()
+    syms = [str(x).strip() for x in _as_list(symbols)]
+    known = {p["symbol"].upper(): p["symbol"] for p in watch["prices"]} | {f["id"].upper(): f["id"] for f in watch["fred"]}
+    unknown = [x for x in syms if x.upper() not in known]
+    if unknown:
+        return f"ERROR: not on the watchlist: {', '.join(unknown)}. Available: {', '.join(known.values())}."
+    window = window.upper()
+    if window not in {w for w, _ in M.WINDOWS}:
+        return f"ERROR: window must be one of {', '.join(w for w, _ in M.WINDOWS)}."
+    keep = {known[x.upper()] for x in syms}
+    sub = {"prices": [p for p in watch["prices"] if p["symbol"] in keep],
+           "fred": [f for f in watch["fred"] if f["id"] in keep],
+           "pairs": [pr for pr in watch.get("pairs", []) if set(pr) <= keep],
+           "spreads": [sp for sp in watch.get("spreads", []) if {sp["long"], sp["short"]} <= keep]}
+    data = M.load_series(ctx.con, sub, ctx.when)
+    if not data:
+        return f"No market data stored for {', '.join(syms)} as of {ctx.when:%Y-%m-%d}. Run scripts.market_snapshot --fetch."
+    before = len(ctx.sheet.facts)
+    M.add_facts(ctx.sheet, data, sub, windows=(window,))
+    new = ctx.sheet.facts[before:]
+    missing = [x for x in keep if x not in data]
+    lines = [f"[{f.id}] {f.label}: {f.display} ({f.source})" for f in new]
+    if missing:
+        lines.append(f"(No data as of {ctx.when:%Y-%m-%d} for: {', '.join(missing)}.)")
+    return "\n".join(lines)
+
+
 FUNCTIONS = {"search_filings": search_filings, "get_company_facts": get_company_facts,
              "get_metric_history": get_metric_history, "get_filing_changes": get_filing_changes,
-             "search_changes": search_changes}
+             "search_changes": search_changes, "market_move": market_move}
 
 
 def run_tool(ctx: Context, name: str, args: dict) -> str:
