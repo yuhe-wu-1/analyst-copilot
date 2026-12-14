@@ -159,7 +159,14 @@ _UNITS = {
 }
 
 
+# Index names that contain a number ("S&P 500", "Russell 2000", "FTSE 100") are names, not figures:
+# "27.1% for the S&P 500, 37.4% for..." once read the 500 as 500%, carried from the list.
+INDEX_NAME_RE = re.compile(r"\b(S&P(?:/[A-Z]+)?|Russell|Nasdaq|NASDAQ|FTSE|Euro\s+Stoxx|EURO\s+STOXX|STOXX|"
+                           r"Nikkei|CAC|ASX|Dow\s+Jones\s+\w+|MSCI\s+\w+)\s+\d{2,4}\b")
+
+
 def parse_numbers(text: str) -> list[Num]:
+    text = INDEX_NAME_RE.sub(lambda m: m.group(1), text)
     text = FORM_RE.sub(" ", DATE_RE.sub(" ", CITE_RE.sub(" ", text)))
     items = []
     for m in NUM_RE.finditer(text):
@@ -204,7 +211,9 @@ _ABBREV_END = re.compile(r"(?:\b(?:U\.S|U\.K|E\.U|U\.N|Inc|Corp|Co|Ltd|No|Nos|vs
 
 
 def _split_sentences(text: str) -> list[str]:
-    pieces = [s for s in re.split(r"(?<=[.!?])\s+(?=[A-Z\[(\"'\u201c])", text.strip()) if s]
+    # A sentence ends at ". " before a capital, bracket or quote, or before a digit when the full stop
+    # follows a citation ("... [F3]. 30-day volatility ..."), which a decimal or "U.S. 5%" never does.
+    pieces = [s for s in re.split(r"(?<=[.!?])\s+(?=[A-Z\[(\"'\u201c])|(?<=\]\.)\s+(?=\d)", text.strip()) if s]
     out = []
     for p in pieces:
         if out and _ABBREV_END.search(out[-1]):

@@ -3,12 +3,11 @@
     python -m scripts.market_snapshot --fetch            # download prices (and FRED, if FRED_API_KEY), then report
     python -m scripts.market_snapshot                    # report from what's stored
     python -m scripts.market_snapshot --as-of 2026-11-06 # as it looked at the close that day
-    python -m scripts.market_snapshot --summarize        # plus a verified AI summary (one call)
 
 The watchlist is copilot/data/watchlist.json. Every number is calculated in code (copilot/analysis/
-markets.py) and point in time with --as-of. The summary may only quote those numbers, each with its
-fact ID, and the verifier checks them; it describes what moved, not why, because prices alone
-don't say why.
+markets.py) and point in time with --as-of. There is no AI-written summary: a summary is only useful
+if it selects what matters, and selecting is a judgment the tables leave to the reader. The week's
+largest moves are listed, calculated exactly.
 """
 from __future__ import annotations
 
@@ -24,15 +23,6 @@ from copilot.analysis.facts import FactSheet
 from copilot.store import db
 
 ET = ZoneInfo("America/New_York")
-SUMMARY_SYSTEM = """You write a short cross-asset market note for a risk team, from the facts below only.
-Structure, in this order, as short markdown sections: **Headline** (one sentence); **What moved** (the
-largest moves across assets); **Rates and credit**; **Crypto**; **Cross-asset** (correlations,
-volatility); **What to watch** (only levels and moves in the facts, e.g. assets far below their 1-year
-high, a curve near zero). Rules: cite a fact ID like [F3] after every number; copy numbers as written;
-never calculate; describe what moved, never why (the facts are prices, not news); no forecasts,
-no recommendations."""
-
-
 def fetch(watch: dict, start: date) -> None:
     from copilot.data import fred
     from copilot.data.prices import download_prices
@@ -63,16 +53,20 @@ def _cell(st, w, kind):
 def report(data: dict, watch: dict, when) -> tuple[str, FactSheet]:
     sheet = FactSheet("markets", (when or datetime.now(ET)).strftime("%Y-%m-%d"))
     st = M.add_facts(sheet, data, watch)
-    asof = f"as of the close on {pd.Timestamp(when):%Y-%m-%d}" if when else "with the latest data stored"
+    end = M.common_end({k: v for k, v in data.items() if v["kind"] == "price"})
+    asof = (f"as of {pd.Timestamp(when):%Y-%m-%d}" if when else "latest") + (f": closes on {end:%Y-%m-%d}" if end is not None else "")
     lines = [f"# Market snapshot, {asof}", "",
-             "_Daily closes (yfinance) and FRED series, calculated in code. Windows are calendar windows; "
-             "each value is the last close on or before the date._", ""]
+             "_Daily closes (yfinance) and FRED series, calculated in code. Prices are measured between the same "
+             "weekday closes, crypto included; volatility uses weekday-to-weekday returns for every asset. FRED "
+             "series use their latest published day._", ""]
     prices = [k for k, v in data.items() if v["kind"] == "price"]
     if prices:
         lines += ["## Prices", "", "| Asset | Class | Last | Date | 1W | 1M | YTD | 1Y | Vol (1M) | From 1Y high |",
                   "|---|---|---|---|---|---|---|---|---|---|"]
         for k in prices:
             s, it = st[k], data[k]
+            if s["last"] is None:
+                continue
             cells = [f"{it['name']} ({k})", it["asset_class"], f"{s['last']:,.2f}", f"{s['last_date']:%Y-%m-%d}"]
             cells += [_cell(s, w, "price") for w in ("1W", "1M", "YTD", "1Y")]
             cells.append(f"{s['vol'] * 100:.0f}%" if "vol" in s else "-")
@@ -91,9 +85,24 @@ def report(data: dict, watch: dict, when) -> tuple[str, FactSheet]:
             last = f"{s['last']:.2f}%" if it["kind"] == "rate" else f"{s['last']:.2f}"
             lines.append(f"| {it['name']} ({k}) | {last} | {s['last_date']:%Y-%m-%d} | "
                          + " | ".join(_cell(s, w, it["kind"]) for w in ("1W", "1M", "YTD", "1Y")) + " |")
-        curve = [f for f in sheet.facts if "curve" in f.label.lower()]
-        if curve:
-            lines += ["", "**Curve:** " + "; ".join(f"{f.label}: {f.display}" for f in curve)]
+        behind = sorted({st[k]["last_date"] for k in others if data[k]["kind"] == "rate"
+                         and end is not None and st[k]["last_date"] < end})
+        if behind:
+            lines += ["", f"_Dated {', '.join(f'{d:%Y-%m-%d}' for d in behind)}, before the prices' {end:%Y-%m-%d}: "
+                      "FRED publishes these series a business day or more later, so the latest day isn't out yet._"]
+        curves = []
+        for sp in watch.get("spreads", []):
+            lo, sh = data.get(sp["long"]), data.get(sp["short"])
+            if lo and sh:
+                diff = (lo["s"] - sh["s"]).dropna() * 100
+                if len(diff):
+                    cs = M.stats({"kind": "index", "s": diff})
+                    curves.append([sp["name"], f"{cs['last']:+.0f} bp", f"{cs['last_date']:%Y-%m-%d}"]
+                                  + [M.fmt_bp(cs["changes"][w][1]) if w in cs["changes"] else "-"
+                                     for w in ("1W", "1M", "YTD", "1Y")])
+        if curves:
+            lines += ["", "| Curve | Level | Date | 1W | 1M | YTD | 1Y |", "|---|---|---|---|---|---|---|"]
+            lines += ["| " + " | ".join(c) + " |" for c in curves]
         lines.append("")
     corr = [f for f in sheet.facts if f.group == "Markets: correlation"]
     if corr:
@@ -105,19 +114,11 @@ def report(data: dict, watch: dict, when) -> tuple[str, FactSheet]:
     return "\n".join(lines), sheet
 
 
-def summarize(sheet: FactSheet, llm) -> str:
-    from copilot.analysis.verify import DEFAULT_EXTRA_CHECKS, appendix, verify
-    prompt = "\n".join(f"[{f.id}] {f.label}: {f.display}" for f in sheet.facts)
-    cleaned, rep = verify(llm.call_text(SUMMARY_SYSTEM, prompt), sheet, DEFAULT_EXTRA_CHECKS)
-    return "## Summary (AI-written, every number checked against the facts)\n\n" + cleaned + appendix(sheet, rep)
-
-
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--fetch", action="store_true", help="download prices and FRED series first")
     p.add_argument("--start", default=None, help="with --fetch: first date (default: 2 years ago)")
     p.add_argument("--as-of", help="YYYY-MM-DD: the snapshot as of that day's close")
-    p.add_argument("--summarize", action="store_true")
     p.add_argument("--watchlist", default=str(M.WATCHLIST))
     p.add_argument("--out", default="reports")
     args = p.parse_args()
@@ -129,9 +130,6 @@ def main() -> None:
     if not data:
         raise SystemExit("No market data stored. Run: python -m scripts.market_snapshot --fetch")
     text, sheet = report(data, watch, when)
-    if args.summarize:
-        from copilot.analysis.llm import WRITER_MODEL, AnthropicLLM
-        text = text.replace("## Prices", summarize(sheet, AnthropicLLM(model=WRITER_MODEL, max_tokens=3000)) + "\n## Prices", 1)
     out = Path(args.out)
     out.mkdir(exist_ok=True)
     stamp = (pd.Timestamp(when) if when else pd.Timestamp.now()).strftime("%Y%m%d")

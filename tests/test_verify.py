@@ -198,3 +198,19 @@ def test_quarter_labels_are_dates_and_years_never_take_a_unit():
     assert nums == ["-$821m", "-$2.9bn", "$683m"]
     assert [(n.text, n.kind) for n in parse_numbers("from -$3.2bn in early-to-mid 2025 to $683m")] == \
         [("-$3.2bn", "money"), ("$683m", "money")]
+
+
+
+def test_index_names_with_numbers_are_not_figures():
+    """Regression: "27.1% for the S&P 500 [F4], 37.4% for..." read the 500 as 500%, and the
+    sentence was removed although every figure was right."""
+    from copilot.analysis.verify import parse_numbers
+    got = [(n.kind, n.value) for n in parse_numbers("27.1% for the S&P 500, 37.4% for the Russell 2000 and the FTSE 100")]
+    assert got == [("pct", 27.1), ("pct", 37.4)]
+
+
+def test_sentences_split_before_a_digit_after_a_citation():
+    from copilot.analysis.verify import _split_sentences
+    assert _split_sentences("The VIX is 23.25 [F1]. 30-day volatility is 27% [F2].") == [
+        "The VIX is 23.25 [F1].", "30-day volatility is 27% [F2]."]
+    assert len(_split_sentences("Revenue rose 4.5% in the U.S. 5 segments grew.")) == 1

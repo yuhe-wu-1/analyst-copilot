@@ -1,30 +1,147 @@
 {
  "_note": "What scripts.market_snapshot and the agent's market_move tool track. 'prices' are yfinance symbols (daily closes; crypto trades every day). 'fred' are FRED series ids (FRED_API_KEY needed): yields and spreads in percent, so their moves are reported in basis points; the VIX in index points. 'pairs' get a 3-month correlation of daily returns; 'spreads' a difference of two FRED series. Futures symbols (GC=F, CL=F) are continuous contracts, so a roll can show as a one-day jump.",
  "prices": [
-  {"symbol": "^GSPC", "name": "S&P 500", "asset_class": "Equities"},
-  {"symbol": "^IXIC", "name": "Nasdaq Composite", "asset_class": "Equities"},
-  {"symbol": "^RUT", "name": "Russell 2000", "asset_class": "Equities"},
-  {"symbol": "TLT", "name": "20+ year Treasury ETF", "asset_class": "Bonds"},
-  {"symbol": "LQD", "name": "Investment-grade corporate bond ETF", "asset_class": "Credit"},
-  {"symbol": "HYG", "name": "High-yield corporate bond ETF", "asset_class": "Credit"},
-  {"symbol": "DX-Y.NYB", "name": "US dollar index", "asset_class": "FX"},
-  {"symbol": "EURUSD=X", "name": "EUR/USD", "asset_class": "FX"},
-  {"symbol": "USDJPY=X", "name": "USD/JPY", "asset_class": "FX"},
-  {"symbol": "GC=F", "name": "Gold (front-month futures)", "asset_class": "Commodities"},
-  {"symbol": "CL=F", "name": "WTI crude oil (front-month futures)", "asset_class": "Commodities"},
-  {"symbol": "BTC-USD", "name": "Bitcoin", "asset_class": "Crypto"},
-  {"symbol": "ETH-USD", "name": "Ether", "asset_class": "Crypto"},
-  {"symbol": "IBIT", "name": "iShares Bitcoin Trust (spot bitcoin ETF)", "asset_class": "Crypto"},
-  {"symbol": "COIN", "name": "Coinbase", "asset_class": "Crypto"}
+  {
+   "symbol": "^GSPC",
+   "name": "S&P 500",
+   "asset_class": "Equities"
+  },
+  {
+   "symbol": "^IXIC",
+   "name": "Nasdaq Composite",
+   "asset_class": "Equities"
+  },
+  {
+   "symbol": "^RUT",
+   "name": "Russell 2000",
+   "asset_class": "Equities"
+  },
+  {
+   "symbol": "TLT",
+   "name": "20+ year Treasury ETF",
+   "asset_class": "Bonds"
+  },
+  {
+   "symbol": "LQD",
+   "name": "Investment-grade corporate bond ETF",
+   "asset_class": "Credit"
+  },
+  {
+   "symbol": "HYG",
+   "name": "High-yield corporate bond ETF",
+   "asset_class": "Credit"
+  },
+  {
+   "symbol": "DX-Y.NYB",
+   "name": "US dollar index",
+   "asset_class": "FX"
+  },
+  {
+   "symbol": "EURUSD=X",
+   "name": "EUR/USD",
+   "asset_class": "FX"
+  },
+  {
+   "symbol": "USDJPY=X",
+   "name": "USD/JPY",
+   "asset_class": "FX"
+  },
+  {
+   "symbol": "GC=F",
+   "name": "Gold, front-month futures",
+   "asset_class": "Commodities"
+  },
+  {
+   "symbol": "CL=F",
+   "name": "WTI crude oil, front-month futures",
+   "asset_class": "Commodities"
+  },
+  {
+   "symbol": "BTC-USD",
+   "name": "Bitcoin",
+   "asset_class": "Crypto"
+  },
+  {
+   "symbol": "ETH-USD",
+   "name": "Ether",
+   "asset_class": "Crypto"
+  },
+  {
+   "symbol": "IBIT",
+   "name": "iShares Bitcoin Trust, spot bitcoin ETF",
+   "asset_class": "Crypto"
+  },
+  {
+   "symbol": "COIN",
+   "name": "Coinbase",
+   "asset_class": "Crypto"
+  }
  ],
  "fred": [
-  {"id": "DFF", "name": "Fed funds effective rate", "asset_class": "Rates", "unit": "pct"},
-  {"id": "DGS2", "name": "2-year Treasury yield", "asset_class": "Rates", "unit": "pct"},
-  {"id": "DGS10", "name": "10-year Treasury yield", "asset_class": "Rates", "unit": "pct"},
-  {"id": "BAMLC0A0CM", "name": "Investment-grade credit spread (OAS)", "asset_class": "Credit", "unit": "pct"},
-  {"id": "BAMLH0A0HYM2", "name": "High-yield credit spread (OAS)", "asset_class": "Credit", "unit": "pct"},
-  {"id": "VIXCLS", "name": "VIX", "asset_class": "Volatility", "unit": "index"}
+  {
+   "id": "DFF",
+   "name": "Fed funds effective rate",
+   "asset_class": "Rates",
+   "unit": "pct"
+  },
+  {
+   "id": "DGS2",
+   "name": "2-year Treasury yield",
+   "asset_class": "Rates",
+   "unit": "pct"
+  },
+  {
+   "id": "DGS10",
+   "name": "10-year Treasury yield",
+   "asset_class": "Rates",
+   "unit": "pct"
+  },
+  {
+   "id": "BAMLC0A0CM",
+   "name": "Investment-grade credit spread (OAS)",
+   "asset_class": "Credit",
+   "unit": "pct"
+  },
+  {
+   "id": "BAMLH0A0HYM2",
+   "name": "High-yield credit spread (OAS)",
+   "asset_class": "Credit",
+   "unit": "pct"
+  },
+  {
+   "id": "VIXCLS",
+   "name": "VIX",
+   "asset_class": "Volatility",
+   "unit": "index"
+  }
  ],
- "pairs": [["BTC-USD", "^IXIC"], ["BTC-USD", "GC=F"], ["^GSPC", "TLT"], ["^GSPC", "DX-Y.NYB"], ["IBIT", "BTC-USD"]],
- "spreads": [{"name": "2s10s Treasury curve (10-year minus 2-year)", "long": "DGS10", "short": "DGS2"}]
+ "pairs": [
+  [
+   "IBIT",
+   "^IXIC"
+  ],
+  [
+   "IBIT",
+   "GC=F"
+  ],
+  [
+   "^GSPC",
+   "TLT"
+  ],
+  [
+   "^GSPC",
+   "DX-Y.NYB"
+  ],
+  [
+   "IBIT",
+   "BTC-USD"
+  ]
+ ],
+ "spreads": [
+  {
+   "name": "2s10s Treasury curve (10-year minus 2-year)",
+   "long": "DGS10",
+   "short": "DGS2"
+  }
+ ]
 }
